@@ -196,6 +196,7 @@
         <div class="thumb" id="fThumb">Paste a YouTube link</div>
         <label for="mSearch">Group members <span class="muted" style="font-weight:400">(skip for an individual video)</span></label>
         <input type="text" id="mSearch" placeholder="Search name (both sections)">
+        <div class="hint hidden" id="groupHint" style="margin:0 0 8px;color:var(--orange);font-weight:700">Your group members and option are pre-selected from the group sign-up form. Please check them and change anything that is not correct.</div>
         <div class="members" id="mList"></div>
         <div class="chips" id="mChips"></div>
       </div>
@@ -377,8 +378,10 @@ function openRegister() {
   $('regBack').classList.toggle('hidden', !v);
   $('fTitle').value = v ? v.title : '';
   $('fUrl').value = v ? v.url : '';
-  $('fOpt').value = v ? v.option : '';
-  S.picked = v ? v.memberKeys.filter(function (k) { return k !== d.me.key; }) : [];
+  $('fOpt').value = v ? v.option : (sg && sg.option ? sg.option : '');
+  $('groupHint').classList.toggle('hidden', !sg);
+  var sg = !v && d.suggest;
+  S.picked = v ? v.memberKeys.filter(function (k) { return k !== d.me.key; }) : (sg ? sg.memberKeys.slice() : []);
   $('mSearch').value = '';
   $('saveBtn').disabled = !d.settings.registrationOpen;
   $('deadlineHint').innerHTML = d.settings.deadlineText ? 'Deadline: <b>' + esc(d.settings.deadlineText) + '</b> (Korea time). Videos registered after the deadline are marked late.' : '';
