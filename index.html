@@ -140,7 +140,7 @@
       <div class="seg" id="secPick"><button data-v="00">Section 00</button><button data-v="01">Section 01</button></div>
       <label for="nSearch">2. Find your name</label>
       <input type="text" id="nSearch" placeholder="Type to search" autocomplete="off">
-      <div class="namelist" id="nList"><div class="nrow muted">Choose your section first.</div></div>
+      <div class="namelist" id="nList"><div class="nrow muted">Loading names…</div></div>
     </div>
     <div id="step2" class="hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -312,7 +312,7 @@ var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e)
 function loadRoster() {
   return call('apiRoster').then(function (r) {
     S.roster = r;
-    if (S.sec) renderNames();
+    renderNames();
     var last = LS.get('vs_key');
     var hit = last && r.filter(function (x) { return x.key === last; })[0];
     if (hit) { pickSection(hit.section); choose(hit); }
@@ -324,12 +324,16 @@ function pickSection(sec) {
   renderNames();
 }
 function renderNames() {
-  if (!S.roster || !S.sec) return;
+  var box = $('nList');
+  if (!S.roster) { box.innerHTML = '<div class="nrow muted">Loading names…</div>'; return; }
   var q = $('nSearch').value.trim().toLowerCase();
-  var list = S.roster.filter(function (x) { return x.section === S.sec && (!q || x.name.toLowerCase().indexOf(q) >= 0); });
-  $('nList').innerHTML = list.map(function (x) {
-    return '<div class="nrow" data-k="' + x.key + '"><span>' + esc(x.name) + '</span><span class="muted">' + x.no + '</span></div>';
-  }).join('') || '<div class="nrow muted">No match</div>';
+  if (!S.sec && !q) { box.innerHTML = '<div class="nrow muted">Choose your section above, or type your name.</div>'; return; }
+  // Without a section, search both sections and show which section each name is in.
+  var list = S.roster.filter(function (x) { return (!S.sec || x.section === S.sec) && (!q || x.name.toLowerCase().indexOf(q) >= 0); });
+  box.innerHTML = list.map(function (x) {
+    return '<div class="nrow" data-k="' + x.key + '"><span>' + esc(x.name) + '</span><span class="muted">' +
+      (S.sec ? x.no : 'Sec ' + x.section) + '</span></div>';
+  }).join('') || '<div class="nrow muted">No match. Check your section or the spelling.</div>';
 }
 function choose(x) {
   S.chosen = x;
@@ -341,7 +345,9 @@ function choose(x) {
   setTimeout(function () { (x.hasPin ? $('pin0') : $('pin1')).focus(); }, 50);
 }
 $('secPick').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pickSection(b.dataset.v); });
-$('nSearch').addEventListener('input', renderNames);
+['input', 'keyup', 'compositionend'].forEach(function (ev) { $('nSearch').addEventListener(ev, renderNames); });
+// On phones, move the search box to the top so the results are not hidden behind the keyboard.
+$('nSearch').addEventListener('focus', function () { var el = this; if (window.innerWidth < 820) setTimeout(function () { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 300); });
 $('nList').addEventListener('click', function (e) {
   var row = e.target.closest('.nrow'); if (!row || !row.dataset.k) return;
   choose(S.roster.filter(function (x) { return x.key === row.dataset.k; })[0]);
