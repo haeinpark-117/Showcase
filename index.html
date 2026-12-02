@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#3E8EE8; --cream:#F7F4EE; --ink:#111111; --dim:#5F5D58; --line:#E2DDD3; --orange:#EF5A2F; --red:#D93A2B; }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.5;font-weight:500}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 24px 64px}
+  .title{font-weight:900;color:#fff;font-size:clamp(56px,10vw,132px);line-height:.84;letter-spacing:-.055em;margin:6px 0 0}
+  .subtitle{color:#fff;font-weight:900;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.02em;margin-top:14px}
+  .kicker{font-weight:700;letter-spacing:.02em;color:#fff;font-size:15px}
+  .card .kicker,.sheet .kicker{color:var(--orange)}
+  .muted{color:var(--dim)}
+  .card{background:var(--cream);border-radius:28px;padding:24px}
+  .card h4{margin:0;font-weight:900;font-size:24px;letter-spacing:-.03em;line-height:1.05}
+  .btn{background:var(--ink);color:#fff;border:0;border-radius:99px;padding:11px 22px;cursor:pointer;font-weight:700;transition:transform .08s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  .btn.green{background:var(--orange);color:#fff}
+  .err{background:#FFE7E1;border-radius:14px;color:#8A1F0E;padding:10px 14px;margin-top:14px;display:none;font-weight:700}
+  label{display:block;font-weight:700;margin:18px 0 6px}
+  input[type=text],input[type=password],select,textarea{width:100%;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:11px 14px;outline:none}
+  input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(239,90,47,.35)}
+  textarea{min-height:130px;resize:vertical}
+  .hint{font-size:13px;color:var(--dim);margin-top:6px}
+  .hidden{display:none!important}
+  /* hero */
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:30px;position:relative}
+  .art{position:relative;width:360px;height:300px;flex:none;margin-bottom:-6px}
+  .art .hole{position:absolute;left:0;right:0;bottom:0;height:82px;background:var(--ink);border-radius:50%}
+  .art .blob{position:absolute;left:105px;bottom:26px;width:150px;height:240px;background:var(--orange);border-radius:75px 75px 0 0;clip-path:ellipse(160% 100% at 50% 0%)}
+  .art .eyes{position:absolute;top:62px;left:22px;display:flex;gap:10px}
+  .eye{width:48px;height:48px;border-radius:50%;background:#fff;position:relative}
+  .eye i{position:absolute;width:32px;height:32px;border-radius:50%;background:var(--ink);top:8px;left:4px;transition:transform .15s}
+  @media (max-width:820px){.art{display:none!important;width:220px;height:190px}.art .hole{height:52px}.art .blob{left:62px;width:96px;height:150px;bottom:16px}.art .eyes{top:38px;left:12px;gap:6px}.eye{width:32px;height:32px}.eye i{width:21px;height:21px;top:5px;left:3px}}
+  .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{display:inline-block;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);white-space:nowrap;box-shadow:inset 0 0 0 2px var(--ink)}
+  .pill.ink{background:var(--ink);color:#fff;box-shadow:none}
+  .pill.blue{background:var(--orange);color:#fff;box-shadow:none}
+  .pill.green{background:var(--ink);color:#fff;box-shadow:none}
+  .pill.vote{background:#fff;color:var(--ink);box-shadow:none}
+  /* login */
+  #login .card{max-width:480px}
+  .pin{font-size:26px;letter-spacing:10px;max-width:210px;text-align:center}
+  .namelist{max-height:300px;overflow:auto;border:2px solid var(--ink);border-radius:14px;background:#fff;margin-top:8px}
+  .nrow{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:700}
+  .nrow:last-child{border-bottom:0}
+  .nrow:hover{background:#FFF0EA}
+  .votebtn{border:0;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:10px 18px;font-weight:900;cursor:pointer}
+  .votebtn.on{background:var(--orange);color:#fff;box-shadow:none}
+  .votebtn:disabled{opacity:.4;cursor:not-allowed}
+  /* register */
+  .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:30px}
+  @media (max-width:820px){.grid2{grid-template-columns:1fr}}
+  .thumb{width:100%;aspect-ratio:16/9;background:#26262A center/cover no-repeat;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#bbb;font-weight:700}
+  .members{max-height:260px;overflow:auto;border:2px solid var(--ink);border-radius:14px;background:#fff}
+  .mrow{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:700}
+  .mrow:last-child{border-bottom:0}
+  .mrow.dis{opacity:.4;cursor:not-allowed}
+  .mrow input{accent-color:var(--orange);width:18px;height:18px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{background:#fff;border-radius:99px;box-shadow:inset 0 0 0 2px var(--ink);padding:3px 12px;font-size:14px;font-weight:700}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .steps span{border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;background:rgba(255,255,255,.25);color:#fff}
+  .steps span.on{background:#fff;color:var(--ink)}
+  /* showcase */
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  .side{position:sticky;top:16px;display:flex;flex-direction:column;gap:22px}
+  @media (max-width:900px){.side{position:static}}
+  .bignum{font-weight:900;font-size:84px;letter-spacing:-.06em;line-height:.9;color:var(--orange)}
+  .progress{height:12px;border-radius:99px;background:#E7E1D6;margin:12px 0 10px;overflow:hidden}
+  .progress div{height:100%;background:var(--orange);width:0;border-radius:99px}
+  .task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:2px solid var(--line);cursor:pointer}
+  .check{flex:0 0 22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#fff;margin-top:1px}
+  .task.done .check{background:var(--orange);box-shadow:none}
+  .task .t{font-weight:700;line-height:1.3;font-size:14px}
+  .peek{position:absolute;right:-12px;bottom:-46px;width:120px;height:110px;border-radius:60px 60px 0 0;background:var(--orange)}
+  .peek .eyes{position:absolute;top:18px;left:18px;display:flex;gap:6px}
+  .peek .eye{width:36px;height:36px}.peek .eye i{width:24px;height:24px;top:6px;left:3px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+  .seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+  .seg button{border:0;border-radius:99px;background:rgba(255,255,255,.25);color:#fff;padding:7px 15px;cursor:pointer;font-weight:700;font-size:14px}
+  .seg button.on{background:#fff;color:var(--ink)}
+  .card .seg button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  .card .seg button.on{background:var(--ink);color:#fff;box-shadow:none}
+  .flab{color:#fff;font-weight:900;font-size:13px;margin-left:8px;opacity:.85}
+  .flab:first-child{margin-left:0}
+  #search{max-width:230px;padding:8px 14px;border:0;border-radius:99px}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
+  .vcard{background:var(--cream);border-radius:28px;padding:14px;cursor:pointer;display:flex;flex-direction:column;transition:transform .1s}
+  .vcard:hover{transform:translateY(-3px)}
+  .vcard.assigned{box-shadow:0 0 0 5px var(--orange)}
+  .vcard .img{aspect-ratio:16/10;background:#26262A center/cover no-repeat;border-radius:18px;position:relative}
+  .vcard .img:after{content:'';position:absolute;left:14px;bottom:14px;width:46px;height:46px;border-radius:50%;background:#fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cpath d='M18 14v18l14-9z' fill='%23111'/%3E%3C/svg%3E") center/46px no-repeat}
+  .vcard .badges{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+  .vcard .body{padding:14px 6px 4px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .vcard h3{margin:0;font-size:21px;line-height:1.08;font-weight:900;letter-spacing:-.03em}
+  .vcard .names{font-size:13px;color:var(--dim)}
+  .vcard .meta{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+  .vcard .tags{display:flex;gap:5px;flex-wrap:wrap}
+  .empty{padding:40px;text-align:center;border-radius:28px;background:rgba(255,255,255,.2);color:#fff;font-weight:700}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(17,17,17,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:64px 14px 30px;z-index:20}
+  .sheet{background:var(--cream);border-radius:28px;max-width:880px;width:100%;position:relative}
+  .sheet .x{position:absolute;right:0;top:-50px;border:0;background:#fff;width:42px;height:42px;border-radius:50%;font-size:24px;cursor:pointer;line-height:1}
+  .player{aspect-ratio:16/9;background:#000;border-radius:28px 28px 0 0;overflow:hidden}
+  .player iframe{width:100%;height:100%;border:0;display:block}
+  .sheet .inner{padding:22px 26px 28px}
+  .sheet h2{font-weight:900;letter-spacing:-.03em}
+  .comment{background:#fff;border-radius:18px;padding:14px 16px;margin-top:12px}
+  .comment .h{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:4px}
+  .comment .h b{font-size:15px}
+  .comment p{margin:0;white-space:pre-wrap}
+  .del{border:0;background:none;color:var(--red);cursor:pointer;font-size:13px;padding:0;font-weight:700}
+  .notice{border-radius:14px;background:#fff;padding:12px 16px;margin-top:16px}
+  .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(62,142,232,.55);z-index:40;color:#fff;font-weight:900;font-size:28px;letter-spacing:-.03em}
+</style>
+</head>
+<body>
+<div class="loading hidden" id="loading">LOADING…</div>
+
+<!-- LOGIN -->
+<div class="wrap" id="login">
+  <div class="top"><div><div class="kicker">Intro to English Linguistics · Final Video Showcase</div>
+  <h1 class="title">Now<br>Showing:<br>Linguistics.</h1>
+  <div class="subtitle">Watch, comment, and vote.</div></div><div class="art" aria-hidden="true"><div class="hole"></div><div class="blob"><div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div></div></div></div>
+  <div class="card">
+    <h4 style="margin-bottom:6px">Log in</h4>
+    <div id="step1">
+      <label style="margin-top:0">1. Your section</label>
+      <div class="seg" id="secPick"><button data-v="00">Section 00</button><button data-v="01">Section 01</button></div>
+      <label for="nSearch">2. Find your name</label>
+      <input type="text" id="nSearch" placeholder="Type to search" autocomplete="off">
+      <div class="namelist" id="nList"><div class="nrow muted">Choose your section first.</div></div>
+    </div>
+    <div id="step2" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div><span class="pill ink" id="pSec"></span> <b id="pName" style="font-size:18px"></b></div>
+        <button class="btn ghost" id="notMe" style="padding:4px 10px;font-size:14px">Not you?</button>
+      </div>
+      <div id="pinNew" class="hidden">
+        <label for="pin1">Create a 4-digit PIN</label>
+        <input type="password" inputmode="numeric" maxlength="4" class="pin" id="pin1" autocomplete="off">
+        <label for="pin2">Type it again</label>
+        <input type="password" inputmode="numeric" maxlength="4" class="pin" id="pin2" autocomplete="off">
+        <div class="hint">This is your first visit. Remember this PIN: you will need it every time you log in.</div>
+      </div>
+      <div id="pinOld" class="hidden">
+        <label for="pin0">Your 4-digit PIN</label>
+        <input type="password" inputmode="numeric" maxlength="4" class="pin" id="pin0" autocomplete="off">
+        <div class="hint">Forgot your PIN? Ask the instructor to reset it.</div>
+      </div>
+      <div style="margin-top:18px"><button class="btn" id="loginBtn">Enter</button></div>
+    </div>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="wrap hidden" id="register">
+  <div class="top">
+    <div>
+      <div class="steps"><span>1 Log in</span><span class="on">2 Upload your video</span><span>3 Enter the showcase</span></div>
+      <h1 class="title">Upload<br>your video.</h1>
+    </div>
+    <div class="who"><span id="regWho"></span><button class="btn ghost hidden" id="regBack">Back to showcase</button></div>
+  </div>
+  <div class="card">
+    <h4>Your video</h4><p class="muted" style="margin:8px 0 0">Register your video to enter the showcase. <b>Group video?</b> Only one member registers and adds the others; then everyone in the group can enter. 그룹은 한 명만 등록하면 됩니다.</p>
+    <div class="grid2">
+      <div>
+        <label for="fTitle">Video title</label>
+        <input type="text" id="fTitle" maxlength="120">
+        <label for="fUrl">YouTube link</label>
+        <input type="text" id="fUrl" placeholder="https://youtu.be/...">
+        <div class="hint">Set the video to <b>Unlisted</b> or Public (not Private), and allow embedding.</div>
+        <div class="hint" id="deadlineHint"></div>
+        <label for="fOpt">Presentation option</label>
+        <select id="fOpt">
+          <option value="">Choose…</option>
+          <option value="1">Option #1 · What I've learned (individual)</option>
+          <option value="2">Option #2 · Course topics (group)</option>
+          <option value="3">Option #3 · Real-world analysis (group)</option>
+        </select>
+      </div>
+      <div>
+        <label style="margin-top:16px">Preview</label>
+        <div class="thumb" id="fThumb">Paste a YouTube link</div>
+        <label for="mSearch">Group members <span class="muted" style="font-weight:400">(skip for an individual video)</span></label>
+        <input type="text" id="mSearch" placeholder="Search name (both sections)">
+        <div class="members" id="mList"></div>
+        <div class="chips" id="mChips"></div>
+      </div>
+    </div>
+    <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn green" id="saveBtn">Save and enter the showcase</button>
+    </div>
+    <div class="err" id="regErr"></div>
+  </div>
+</div>
+
+<!-- SHOWCASE -->
+<div class="wrap hidden" id="showcase">
+  <div class="top">
+    <div>
+      <div class="kicker">Intro to English Linguistics · Final Video Showcase · Sections 00 &amp; 01</div>
+      <h1 class="title">Now<br>Showing:<br>Linguistics.</h1>
+  <div class="subtitle">Watch, comment, and vote.</div>
+      <div class="who" id="scWho" style="margin-top:22px"></div>
+    </div>
+    <div class="art" aria-hidden="true"><div class="hole"></div><div class="blob"><div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div></div></div>
+  </div>
+  <div class="layout">
+    <aside class="side">
+      <div class="card">
+        <h4>My comments</h4>
+        <div id="taskBox"></div>
+      </div>
+      <div class="card" style="position:relative;overflow:hidden;min-height:210px;padding-bottom:84px">
+        <h4>Most creative<br>&amp; original</h4>
+        <div id="voteBox" style="position:relative;z-index:1"></div>
+        <div class="peek" aria-hidden="true"><div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div></div>
+      </div>
+      <div class="card">
+        <h4>My video</h4>
+        <div id="myBox" style="margin-top:8px"></div>
+      </div>
+    </aside>
+    <main>
+      <div class="filters">
+        <span class="flab">Section</span><div class="seg" data-f="section"><button data-v="" class="on">All</button><button data-v="00">Sec 00</button><button data-v="01">Sec 01</button></div>
+        <span class="flab">Type</span><div class="seg" data-f="type"><button data-v="" class="on">All</button><button data-v="Group">Group</button><button data-v="Individual">Individual</button></div>
+        <span class="flab">Option</span><div class="seg" data-f="option"><button data-v="" class="on">All</button><button data-v="1">#1</button><button data-v="2">#2</button><button data-v="3">#3</button></div>
+        <input type="text" id="search" placeholder="Search title or name">
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </main>
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="modal hidden" id="modal">
+  <div class="sheet">
+    <button class="x" id="closeBtn" aria-label="Close">×</button>
+    <div class="player" id="player"></div>
+    <div class="inner">
+      <div id="vHead"></div>
+      <div id="vVote" style="margin-top:16px"></div>
+      <h3 style="font-weight:900;letter-spacing:-.03em;margin:28px 0 0;font-size:24px">Comments <span id="vCount" class="muted"></span></h3>
+      <div id="vComments"></div>
+      <div id="vForm"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var S = { cred: null, roster: null, chosen: null, me: null, login: null, show: null, filters: { section: '', type: '', option: '', q: '' }, picked: [], openId: null };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function show(id) { ['login', 'register', 'showcase'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); window.scrollTo(0, 0); }
+function busy(on) { $('loading').classList.toggle('hidden', !on); }
+function msg(el, text) { el.textContent = text || ''; el.style.display = text ? 'block' : 'none'; }
+// Apps Script web app URL (…/exec). Used when this page is hosted outside Apps Script (e.g., GitHub Pages).
+var API_URL = 'https://script.google.com/macros/s/AKfycbyIoODtsR7ceHTA6jmBiX9xgSlFjm4c9ugj3-JsI5wX-nrSmubGCSyyKX5d6GsPpRQC/exec';
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  busy(true);
+  if (window.google && google.script && google.script.run) {
+    return new Promise(function (res, rej) {
+      var r = google.script.run.withSuccessHandler(function (x) { busy(false); res(x); })
+        .withFailureHandler(function (e) { busy(false); rej(e); });
+      r[fn].apply(r, args);
+    });
+  }
+  function post(tries) {
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { return r.json(); })
+      .catch(function () {
+        if (tries > 0) return new Promise(function (ok) { setTimeout(ok, 800); }).then(function () { return post(tries - 1); });
+        throw new Error('Network problem. Please check your connection and try again.');
+      });
+  }
+  return post(1).then(function (j) {
+    busy(false);
+    if (!j.ok) throw new Error(j.error);
+    return j.data;
+  }, function (e) { busy(false); throw e; });
+}
+function errText(e) { return String((e && e.message) || e).replace(/^Error:\s*/, '').replace(/^Exception:\s*/, ''); }
+function ytId(url) {
+  var m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+function thumb(id) { return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
+function words(t) { return String(t || '').trim().split(/\s+/).filter(Boolean).length; }
+function secPills(secs) { return secs.map(function (s) { return '<span class="pill ink">' + s + '</span>'; }).join(''); }
+
+/* ---------- login ---------- */
+var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+           set: function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} } };
+function loadRoster() {
+  return call('apiRoster').then(function (r) {
+    S.roster = r;
+    if (S.sec) renderNames();
+    var last = LS.get('vs_key');
+    var hit = last && r.filter(function (x) { return x.key === last; })[0];
+    if (hit) { pickSection(hit.section); choose(hit); }
+  }).catch(function (e) { msg($('loginErr'), errText(e)); });
+}
+function pickSection(sec) {
+  S.sec = sec;
+  Array.prototype.forEach.call($('secPick').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.v === sec); });
+  renderNames();
+}
+function renderNames() {
+  if (!S.roster || !S.sec) return;
+  var q = $('nSearch').value.trim().toLowerCase();
+  var list = S.roster.filter(function (x) { return x.section === S.sec && (!q || x.name.toLowerCase().indexOf(q) >= 0); });
+  $('nList').innerHTML = list.map(function (x) {
+    return '<div class="nrow" data-k="' + x.key + '"><span>' + esc(x.name) + '</span><span class="muted">' + x.no + '</span></div>';
+  }).join('') || '<div class="nrow muted">No match</div>';
+}
+function choose(x) {
+  S.chosen = x;
+  $('pSec').textContent = 'Sec ' + x.section; $('pName').textContent = x.name;
+  $('step1').classList.add('hidden'); $('step2').classList.remove('hidden');
+  $('pinNew').classList.toggle('hidden', x.hasPin); $('pinOld').classList.toggle('hidden', !x.hasPin);
+  ['pin0', 'pin1', 'pin2'].forEach(function (id) { $(id).value = ''; });
+  msg($('loginErr'), '');
+  setTimeout(function () { (x.hasPin ? $('pin0') : $('pin1')).focus(); }, 50);
+}
+$('secPick').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pickSection(b.dataset.v); });
+$('nSearch').addEventListener('input', renderNames);
+$('nList').addEventListener('click', function (e) {
+  var row = e.target.closest('.nrow'); if (!row || !row.dataset.k) return;
+  choose(S.roster.filter(function (x) { return x.key === row.dataset.k; })[0]);
+});
+$('notMe').onclick = function () { S.chosen = null; LS.set('vs_key', null); $('step2').classList.add('hidden'); $('step1').classList.remove('hidden'); msg($('loginErr'), ''); };
+function doLogin() {
+  var x = S.chosen; if (!x) return;
+  msg($('loginErr'), '');
+  var p;
+  if (x.hasPin) { p = call('apiLogin', { key: x.key, pin: $('pin0').value.trim() }); }
+  else {
+    var a = $('pin1').value.trim(), b = $('pin2').value.trim();
+    if (!/^\d{4}$/.test(a)) { msg($('loginErr'), 'Your PIN must be exactly 4 digits.'); return; }
+    if (a !== b) { msg($('loginErr'), 'The two PINs do not match.'); return; }
+    p = call('apiSetPin', x.key, a);
+  }
+  var pin = x.hasPin ? $('pin0').value.trim() : $('pin1').value.trim();
+  p.then(function (d) {
+    S.cred = { key: x.key, pin: pin }; S.login = d; S.me = d.me; x.hasPin = true;
+    LS.set('vs_key', x.key);
+    if (d.myVideo) loadShowcase(); else openRegister();
+  }).catch(function (e) {
+    var t = errText(e);
+    if (/already been set/.test(t)) { x.hasPin = true; choose(x); }
+    msg($('loginErr'), t);
+  });
+}
+$('loginBtn').onclick = doLogin;
+['pin0', 'pin2'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); }); });
+
+/* ---------- register ---------- */
+function openRegister() {
+  var d = S.login, v = d.myVideo;
+  $('regWho').innerHTML = '<span class="pill">' + esc(d.me.name) + '</span><span class="pill ink">Sec ' + d.me.section + '</span>';
+  $('regBack').classList.toggle('hidden', !v);
+  $('fTitle').value = v ? v.title : '';
+  $('fUrl').value = v ? v.url : '';
+  $('fOpt').value = v ? v.option : '';
+  S.picked = v ? v.memberKeys.filter(function (k) { return k !== d.me.key; }) : [];
+  $('mSearch').value = '';
+  $('saveBtn').disabled = !d.settings.registrationOpen;
+  $('deadlineHint').innerHTML = d.settings.deadlineText ? 'Deadline: <b>' + esc(d.settings.deadlineText) + '</b> (Korea time). Videos registered after the deadline are marked late.' : '';
+  msg($('regErr'), d.settings.registrationOpen ? '' : 'Registration is closed. Please contact the instructor.');
+  updateThumb(); renderMembers(); show('register');
+}
+function updateThumb() {
+  var id = ytId($('fUrl').value);
+  var t = $('fThumb');
+  if (id) { t.style.backgroundImage = 'url(' + thumb(id) + ')'; t.textContent = ''; }
+  else { t.style.backgroundImage = ''; t.textContent = $('fUrl').value.trim() ? 'This does not look like a YouTube link' : 'Paste a YouTube link'; }
+}
+$('fUrl').addEventListener('input', updateThumb);
+function renderMembers() {
+  var q = $('mSearch').value.trim().toLowerCase();
+  var list = S.login.classmates.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) >= 0; });
+  $('mList').innerHTML = list.map(function (c) {
+    var on = S.picked.indexOf(c.key) >= 0;
+    return '<div class="mrow' + (c.taken ? ' dis' : '') + '" data-k="' + c.key + '">' +
+      '<input type="checkbox"' + (on ? ' checked' : '') + (c.taken ? ' disabled' : '') + '>' +
+      '<span>' + esc(c.name) + '</span><span class="pill" style="margin-left:auto">Sec ' + c.section + '</span>' +
+      (c.taken ? '<span class="muted" style="font-size:12px">registered</span>' : '') + '</div>';
+  }).join('') || '<div class="mrow muted">No match</div>';
+  var byKey = {}; S.login.classmates.forEach(function (c) { byKey[c.key] = c; });
+  $('mChips').innerHTML = '<span class="chip" style="background:var(--orange);color:#fff;box-shadow:none">' + esc(S.me.name) + ' (you)</span>' +
+    S.picked.map(function (k) { return '<span class="chip">' + esc(byKey[k] ? byKey[k].name : k) + '</span>'; }).join('');
+}
+$('mSearch').addEventListener('input', renderMembers);
+$('mList').addEventListener('click', function (e) {
+  var row = e.target.closest('.mrow'); if (!row || row.classList.contains('dis') || !row.dataset.k) return;
+  var k = row.dataset.k, i = S.picked.indexOf(k);
+  if (i >= 0) S.picked.splice(i, 1); else S.picked.push(k);
+  renderMembers();
+});
+$('saveBtn').onclick = function () {
+  msg($('regErr'), '');
+  call('apiSaveVideo', S.cred, {
+    title: $('fTitle').value, url: $('fUrl').value, option: $('fOpt').value,
+    description: '', memberKeys: S.picked
+  }).then(function (d) { S.login = d; loadShowcase(); })
+    .catch(function (e) { msg($('regErr'), errText(e)); });
+};
+$('regBack').onclick = function () { loadShowcase(); };
+
+/* ---------- showcase ---------- */
+function loadShowcase() {
+  return call('apiShowcase', S.cred).then(function (d) { S.show = d; renderShowcase(); show('showcase'); })
+    .catch(function (e) { alertBox(errText(e)); });
+}
+function alertBox(t) { msg($('loginErr'), t); show('login'); }
+function renderShowcase() {
+  var d = S.show;
+  $('scWho').innerHTML = '<span class="pill">' + esc(d.me.name) + '</span><span class="pill ink">Sec ' + d.me.section + '</span>' +
+    '<button class="btn ghost" id="logout" style="padding:4px 14px;font-size:13px">Log out</button>';
+  $('logout').onclick = function () { S.cred = null; if (S.chosen) choose(S.chosen); show('login'); };
+  // tasks
+  var st = d.settings, need = st.required;
+  var tb = $('taskBox');
+  if (!st.commentingOpen && !(st.commentsEnded && d.tasks.length)) {
+    tb.innerHTML = st.commentsEnded && !d.tasks.length ? '<p class="muted" style="margin:8px 0 0">Commenting has closed.</p>' :
+      '<p class="muted" style="margin:8px 0 0">Commenting opens <b>' + esc(st.commentsOpenText || 'soon') + '</b>' +
+      (st.commentsCloseText ? ' and closes <b>' + esc(st.commentsCloseText) + '</b>' : '') + '. You will be assigned <b>' + need +
+      ' videos</b> from your section (both group and individual videos). Feel free to watch any video now.</p>';
+  } else {
+    var done = d.tasks.filter(function (t) { return t.done; }).length;
+    tb.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px"><b class="bignum">' +
+      done + '/' + d.tasks.length + '</b><span class="muted" style="font-size:13px;font-weight:700;text-align:right">' + (done >= d.tasks.length && d.tasks.length ? 'All done. Thank you!' : 'assigned videos') +
+      (st.commentingOpen && st.commentsCloseText ? '<br>due ' + esc(st.commentsCloseText) : (!st.commentingOpen ? '<br>closed' : '')) + '</span></div>' +
+      '<div class="progress"><div style="width:' + (d.tasks.length ? 100 * done / d.tasks.length : 0) + '%"></div></div>' +
+      d.tasks.map(function (t) {
+        return '<div class="task' + (t.done ? ' done' : '') + '" data-id="' + t.videoId + '"><div class="check">' + (t.done ? '✓' : '') + '</div><div><div class="t">' +
+          esc(t.title) + '</div><span class="muted" style="font-size:12px;font-weight:700">' + t.type + '</span></div></div>';
+      }).join('') +
+      (d.tasks.length < need ? '<p class="hint">Fewer videos are available than required right now. More may be assigned as videos are added.</p>' : '');
+    Array.prototype.forEach.call(tb.querySelectorAll('.task'), function (el) { el.onclick = function () { openVideo(el.dataset.id); }; });
+  }
+  // votes
+  var vb = $('voteBox'), titles = {};
+  d.videos.forEach(function (v) { titles[v.id] = v.title; });
+  if (!st.votingOpen && !d.myVotes.length) {
+    vb.innerHTML = '<p class="muted" style="margin:8px 0 0">Voting opens <b>' + esc(st.votingOpenText || 'later') + '</b>' +
+      (st.votingCloseText ? ' and closes <b>' + esc(st.votingCloseText) + '</b>' : '') + '. You will vote for the <b>' + st.votesPerStudent +
+      ' videos</b> you find the most creative and original (not your own).</p>';
+  } else {
+    vb.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px"><b class="bignum">' +
+      d.myVotes.length + '/' + st.votesPerStudent + '</b><span class="muted" style="font-size:13px">' + (st.votingOpen ? 'votes used' : 'voting closed') + '</span></div>' +
+      d.myVotes.map(function (id) { return '<div class="task done" data-id="' + id + '"><div class="check" style="font-size:13px">★</div><div class="t">' + esc(titles[id] || '') + '</div></div>'; }).join('') +
+      (st.votingOpen ? '<p class="hint">Open any video (either section) and press <b>★ Vote</b>. You can change your votes until <b>' + esc(st.votingCloseText || 'voting closes') + '</b>. Vote counts stay hidden.</p>' : '');
+    Array.prototype.forEach.call(vb.querySelectorAll('.task'), function (el) { el.onclick = function () { openVideo(el.dataset.id); }; });
+  }
+  // my video
+  var mine = d.videos.filter(function (v) { return v.isMine; })[0];
+  $('myBox').innerHTML = mine ? ('<div style="cursor:pointer" id="myCard"><div class="thumb" style="background-image:url(' + thumb(mine.ytId) + ')"></div>' +
+    '<div style="font-weight:600;margin-top:8px;line-height:1.3">' + esc(mine.title) + '</div><div class="muted" style="font-size:14px">' +
+    mine.comments + ' comment' + (mine.comments === 1 ? '' : 's') + '</div></div>' +
+    (d.settings.registrationOpen ? '<button class="btn ghost" id="editBtn" style="margin-top:12px;padding:6px 12px">Edit registration</button>' : '')) : '';
+  if (mine) $('myCard').onclick = function () { openVideo(mine.id); };
+  if ($('editBtn')) $('editBtn').onclick = function () {
+    call('apiLogin', S.cred).then(function (x) { S.login = x; openRegister(); }).catch(function (e) { alertBox(errText(e)); });
+  };
+  renderGallery();
+}
+function renderGallery() {
+  var d = S.show, f = S.filters, q = f.q.toLowerCase();
+  var assigned = {}; d.tasks.forEach(function (t) { assigned[t.videoId] = t; });
+  var list = d.videos.filter(function (v) {
+    if (f.section && v.sections.indexOf(f.section) < 0) return false;
+    if (f.type && v.type !== f.type) return false;
+    if (f.option && v.option !== f.option) return false;
+    if (q && (v.title + ' ' + v.memberNames.join(' ')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  // Assigned videos first, then the rest in registration order.
+  list.sort(function (a, b) { return (assigned[b.id] ? 1 : 0) - (assigned[a.id] ? 1 : 0); });
+  $('gallery').innerHTML = list.length ? list.map(function (v) {
+    var a = assigned[v.id];
+    return '<div class="vcard' + (a && !a.done ? ' assigned' : '') + '" data-id="' + v.id + '">' +
+      '<div class="img" style="background-image:url(' + thumb(v.ytId) + ')"><div class="badges">' +
+      (a ? '<span class="pill ' + (a.done ? 'green' : 'blue') + '">' + (a.done ? '✓ COMMENTED' : 'ASSIGNED TO YOU') + '</span>' : '') +
+      (v.isMine ? '<span class="pill green">YOUR VIDEO</span>' : '') +
+      (d.myVotes.indexOf(v.id) >= 0 ? '<span class="pill vote">★ YOUR VOTE</span>' : '') + '</div></div>' +
+      '<div class="body"><h3>' + esc(v.title) + '</h3><div class="names">' + esc(v.memberNames.join(', ')) + '</div>' +
+      '<div class="meta"><span class="tags"><span class="pill">Sec ' + v.sections.join(' + ') + '</span><span class="pill">' + v.type +
+      '</span><span class="pill">#' + esc(v.option) + '</span></span><span>💬 ' + v.comments + '</span></div></div></div>';
+  }).join('') : '<div class="empty">No videos match these filters yet.</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('.vcard'), function (el) { el.onclick = function () { openVideo(el.dataset.id); }; });
+}
+Array.prototype.forEach.call(document.querySelectorAll('.filters .seg'), function (seg) {
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call(seg.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    S.filters[seg.dataset.f] = b.dataset.v; renderGallery();
+  });
+});
+$('search').addEventListener('input', function () { S.filters.q = this.value; renderGallery(); });
+
+/* ---------- video modal ---------- */
+function openVideo(id) {
+  S.openId = id;
+  call('apiVideo', S.cred, id).then(function (d) {
+    var v = d.video;
+    $('player').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.ytId + '?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    $('vHead').innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap">' + secPills(v.sections) + '<span class="pill">' + v.type +
+      '</span><span class="pill">Option #' + esc(v.option) + '</span></div>' +
+      '<h2 style="margin:10px 0 2px;font-size:24px;line-height:1.25">' + esc(v.title) + '</h2>' +
+      '<div class="muted">' + esc(v.memberNames.join(', ')) + '</div>' +
+      '<p style="margin:10px 0 0;font-size:14px">Video not playing? <a href="https://www.youtube.com/watch?v=' + v.ytId + '" target="_blank" rel="noopener" style="color:var(--orange);font-weight:700">Open it on YouTube ↗</a></p>';
+    renderComments(d);
+    renderVote(d);
+    $('modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }).catch(function (e) { window.alert(errText(e)); });
+}
+function renderComments(d) {
+  $('vCount').textContent = '(' + d.comments.length + ')';
+  $('vComments').innerHTML = d.comments.length ? d.comments.map(function (c) {
+    return '<div class="comment"><div class="h"><span><b>' + esc(c.name) + '</b> <span class="muted">· Sec ' + c.section + '</span></span>' +
+      '<span class="muted">' + esc(c.time) + (c.mine && d.permission.ok ? ' · <button class="del" data-id="' + c.id + '">Delete</button>' : '') + '</span></div>' +
+      '<p>' + esc(c.text) + '</p></div>';
+  }).join('') : '<p class="muted">No comments yet.</p>';
+  Array.prototype.forEach.call($('vComments').querySelectorAll('.del'), function (b) {
+    b.onclick = function () {
+      if (!window.confirm('Delete this comment?')) return;
+      call('apiDeleteComment', S.cred, b.dataset.id).then(renderComments).catch(function (e) { window.alert(errText(e)); });
+    };
+  });
+  var st = S.show.settings;
+  if (!d.permission.ok) { $('vForm').innerHTML = '<div class="notice muted">' + esc(d.permission.reason) + '</div>'; return; }
+  var task = S.show.tasks.filter(function (t) { return t.videoId === S.openId; })[0];
+  $('vForm').innerHTML = '<div class="card" style="margin-top:18px;background:#fff;box-shadow:inset 0 0 0 3px var(--orange)">' +
+    '<div class="kicker">' + (task ? (task.done ? 'ASSIGNED · ALREADY COUNTED' : 'ASSIGNED TO YOU · THIS COMMENT COUNTS') : 'OPTIONAL COMMENT') + '</div>' +
+    (st.prompt ? '<p style="margin:6px 0 10px">' + esc(st.prompt) + '</p>' : '') +
+    '<textarea id="cText" placeholder="Write your comment in English…"></textarea>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">' +
+    '<span class="hint" id="cWords">0 words' + (st.minWords ? ' (minimum ' + st.minWords + ')' : '') + '</span>' +
+    '<button class="btn" id="cPost">Post comment</button></div><div class="err" id="cErr"></div></div>';
+  $('cText').addEventListener('input', function () {
+    $('cWords').textContent = words(this.value) + ' words' + (st.minWords ? ' (minimum ' + st.minWords + ')' : '');
+  });
+  $('cPost').onclick = function () {
+    msg($('cErr'), '');
+    call('apiComment', S.cred, S.openId, $('cText').value).then(function (x) {
+      return call('apiShowcase', S.cred).then(function (s) { S.show = s; renderShowcase(); renderComments(x); });
+    }).catch(function (e) { msg($('cErr'), errText(e)); });
+  };
+}
+function renderVote(d) {
+  var vt = d.vote, box = $('vVote');
+  if (!vt.open && !vt.voted) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+    '<button class="votebtn' + (vt.voted ? ' on' : '') + '" id="voteBtn"' + (vt.canToggle ? '' : ' disabled') + '>' +
+    (vt.voted ? '★ Voted: creative &amp; original' : '☆ Vote: creative &amp; original') + '</button>' +
+    '<span class="muted" style="font-size:14px">' + (vt.reason ? esc(vt.reason) : (vt.used + ' of ' + vt.max + ' votes used' + (vt.voted ? ' · click again to remove' : ''))) + '</span></div>';
+  if ($('voteBtn') && vt.canToggle) $('voteBtn').onclick = function () {
+    call('apiVote', S.cred, S.openId).then(function (x) {
+      renderVote(x);
+      return call('apiShowcase', S.cred).then(function (s2) { S.show = s2; renderShowcase(); });
+    }).catch(function (e) { window.alert(errText(e)); });
+  };
+}
+function closeModal() { $('modal').classList.add('hidden'); $('player').innerHTML = ''; document.body.style.overflow = ''; S.openId = null; }
+$('closeBtn').onclick = closeModal;
+$('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('modal').classList.contains('hidden')) closeModal(); });
+// Character eyes follow the pointer (decoration only)
+document.addEventListener('pointermove', function (e) {
+  Array.prototype.forEach.call(document.querySelectorAll('.eye'), function (eye) {
+    var r = eye.getBoundingClientRect(); if (!r.width) return;
+    var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    var d = Math.sqrt(dx * dx + dy * dy) || 1, m = r.width * 0.16;
+    var p = eye.firstChild; p.style.transform = 'translate(' + (dx / d * m + r.width * 0.08) + 'px,' + (dy / d * m) + 'px)';
+  });
+});
+loadRoster();
+</script>
+</body>
+</html>
