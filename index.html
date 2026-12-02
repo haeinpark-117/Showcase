@@ -373,14 +373,13 @@ $('loginBtn').onclick = doLogin;
 
 /* ---------- register ---------- */
 function openRegister() {
-  var d = S.login, v = d.myVideo;
+  var d = S.login, v = d.myVideo, sg = !v && d.suggest;
   $('regWho').innerHTML = '<span class="pill">' + esc(d.me.name) + '</span><span class="pill ink">Sec ' + d.me.section + '</span>';
   $('regBack').classList.toggle('hidden', !v);
   $('fTitle').value = v ? v.title : '';
   $('fUrl').value = v ? v.url : '';
   $('fOpt').value = v ? v.option : (sg && sg.option ? sg.option : '');
   $('groupHint').classList.toggle('hidden', !sg);
-  var sg = !v && d.suggest;
   S.picked = v ? v.memberKeys.filter(function (k) { return k !== d.me.key; }) : (sg ? sg.memberKeys.slice() : []);
   $('mSearch').value = '';
   $('saveBtn').disabled = !d.settings.registrationOpen;
