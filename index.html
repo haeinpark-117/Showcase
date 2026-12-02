@@ -175,11 +175,12 @@
     <div class="who"><span id="regWho"></span><button class="btn ghost hidden" id="regBack">Back to showcase</button></div>
   </div>
   <div class="card">
-    <h4>Your video</h4><p class="muted" style="margin:8px 0 0">Register your video to enter the showcase. <b>Group video?</b> Only one member registers and adds the others; then everyone in the group can enter. 그룹은 한 명만 등록하면 됩니다.</p>
+    <h4>Your video</h4><p class="muted" style="margin:8px 0 0">Register your video to enter the showcase. <b>Group video?</b> Only one member registers and adds the others; then everyone in the group can enter.</p>
     <div class="grid2">
       <div>
         <label for="fTitle">Video title</label>
-        <input type="text" id="fTitle" maxlength="120">
+        <input type="text" id="fTitle" maxlength="120" placeholder="e.g., How K-pop lyrics mix English and Korean">
+        <div class="hint">Use a title that tells viewers your topic. Generic titles such as &ldquo;Final presentation&rdquo; are not accepted.</div>
         <label for="fUrl">YouTube link</label>
         <input type="text" id="fUrl" placeholder="https://youtu.be/...">
         <div class="hint">Set the video to <b>Unlisted</b> or Public (not Private), and allow embedding.</div>
@@ -422,8 +423,17 @@ $('mList').addEventListener('click', function (e) {
   if (i >= 0) S.picked.splice(i, 1); else S.picked.push(k);
   renderMembers();
 });
+// Titles made only of generic words ("Final presentation", "Group 3 video", ...) do not say what the video is about.
+var GENERIC_WORDS = ['final', 'presentation', 'project', 'video', 'group', 'team', 'my', 'our', 'the', 'a', 'of', 'for', 'and',
+  'intro', 'introduction', 'to', 'english', 'linguistics', 'el', 'assignment', 'option', 'individual', 'section', 'sec', 'no',
+  '영어학개론', '기말', '발표', '영상', '과제', '조', '팀', '그룹', '개인'];
+function genericTitle(t) {
+  var w = String(t || '').toLowerCase().replace(/[^a-z가-힣]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  return w.length > 0 && w.every(function (x) { return GENERIC_WORDS.indexOf(x) >= 0; });
+}
 $('saveBtn').onclick = function () {
   msg($('regErr'), '');
+  if (genericTitle($('fTitle').value)) { msg($('regErr'), 'Please use a title that tells viewers your topic (not \u201cFinal presentation\u201d).'); $('fTitle').focus(); return; }
   call('apiSaveVideo', S.cred, {
     title: $('fTitle').value, url: $('fUrl').value, option: $('fOpt').value,
     description: '', memberKeys: S.picked
