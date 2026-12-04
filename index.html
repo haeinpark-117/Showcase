@@ -5,9 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root{ --bg:#3E8EE8; --cream:#F7F4EE; --ink:#111111; --dim:#5F5D58; --line:#E2DDD3; --orange:#EF5A2F; --red:#D93A2B; }
+  :root{ --bg:#3E8EE8; --cream:#F7F4EE; --ink:#111111; --dim:#5F5D58; --line:#E2DDD3; --orange:#F0473A; --red:#D93A2B; --heart:#F0473A; }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.5;font-weight:500}
   button,input,select,textarea{font:inherit;color:inherit}
@@ -27,7 +29,7 @@
   .err{background:#FFE7E1;border-radius:14px;color:#8A1F0E;padding:10px 14px;margin-top:14px;display:none;font-weight:700}
   label{display:block;font-weight:700;margin:18px 0 6px}
   input[type=text],input[type=password],select,textarea{width:100%;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:11px 14px;outline:none}
-  input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(239,90,47,.35)}
+  input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(240,71,58,.35)}
   textarea{min-height:130px;resize:vertical}
   .hint{font-size:13px;color:var(--dim);margin-top:6px}
   .hidden{display:none!important}
@@ -45,7 +47,7 @@
   .pill.ink{background:var(--ink);color:#fff;box-shadow:none}
   .pill.blue{background:var(--orange);color:#fff;box-shadow:none}
   .pill.green{background:var(--ink);color:#fff;box-shadow:none}
-  .pill.vote{background:#fff;color:var(--ink);box-shadow:none}
+  .pill.vote{background:var(--heart);color:#fff;box-shadow:none}
   /* login */
   #login .card{max-width:480px}
   .pin{font-size:26px;letter-spacing:10px;max-width:210px;text-align:center}
@@ -53,9 +55,38 @@
   .nrow{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:700}
   .nrow:last-child{border-bottom:0}
   .nrow:hover{background:#FFF0EA}
-  .votebtn{border:0;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);padding:10px 18px;font-weight:900;cursor:pointer}
-  .votebtn.on{background:var(--orange);color:#fff;box-shadow:none}
-  .votebtn:disabled{opacity:.4;cursor:not-allowed}
+  /* hearts */
+  .hbtn{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:99px;padding:5px 11px 5px 9px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-weight:900;font-size:14px;cursor:pointer;line-height:1;transition:transform .12s}
+  .hbtn svg{width:18px;height:18px;display:block}
+  .hbtn.on{background:var(--heart);color:#fff;box-shadow:none}
+  .hbtn.ro{cursor:default}
+  .hbtn:not(.ro):hover{transform:scale(1.08)}
+  .hbtn.pop,.bigheart.pop{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.25)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+  .bigheart{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:99px;padding:11px 20px 11px 15px;font-weight:900;font-size:17px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+  .bigheart svg{width:26px;height:26px;display:block}
+  .bigheart.on{background:var(--heart);color:#fff;box-shadow:none}
+  .bigheart:disabled{cursor:default;opacity:.55}
+  .hrow{display:flex;gap:8px;margin:12px 0 4px}
+  .hrow svg{width:40px;height:40px;display:block}
+  .flyheart{position:fixed;width:20px;height:20px;color:var(--heart);pointer-events:none;z-index:60;animation:fly .9s ease-out forwards}
+  .flyheart svg{width:100%;height:100%;display:block}
+  @keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(var(--s)) rotate(var(--r));opacity:0}}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;border-radius:16px;padding:11px 18px;font-weight:700;font-size:15px;z-index:70;opacity:0;transition:all .25s;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .mright{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+  #home .top>div:first-child{flex:1 1 0;min-width:0}
+  #home .title{font-size:clamp(48px,7.5vw,104px);line-height:.9}
+  @media (max-width:820px){#home .top>div:first-child{flex-basis:100%}}
+  .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  @media (max-width:700px){.choices{grid-template-columns:minmax(0,1fr)}}
+  .choice{display:flex;flex-direction:column;gap:10px;text-align:left;border:0;background:var(--cream);border-radius:28px;padding:28px 28px 26px;cursor:pointer;transition:transform .12s;min-height:220px}
+  .choice:hover{transform:translateY(-3px)}
+  .choice .n{font-weight:900;font-size:15px;color:var(--orange)}
+  .choice h2{margin:0;font-weight:900;font-size:clamp(30px,4vw,44px);line-height:.95;letter-spacing:-.04em}
+  .choice p{margin:0;color:var(--dim);font-size:15px}
+  .choice .go{margin-top:auto;align-self:flex-start;background:var(--ink);color:#fff;border-radius:99px;padding:10px 20px;font-weight:700}
+  .choice.hot .go{background:var(--orange)}
   /* register */
   .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:30px}
   @media (max-width:820px){.grid2{grid-template-columns:1fr}}
@@ -93,7 +124,12 @@
   .card .seg button.on{background:var(--ink);color:#fff;box-shadow:none}
   .flab{color:#fff;font-weight:900;font-size:13px;margin-left:8px;opacity:.85}
   .flab:first-child{margin-left:0}
-  #search{max-width:230px;padding:8px 14px;border:0;border-radius:99px}
+  #search{max-width:230px;padding:8px 14px;border:0;border-radius:99px;order:2}
+  .fsegs{display:contents}
+  .ftoggle{display:none;border:0;border-radius:99px;background:#fff;color:var(--ink);font-weight:700;padding:8px 16px;cursor:pointer;white-space:nowrap}
+  .ftoggle.on{background:var(--ink);color:#fff}
+  .fgrp{display:contents}
+  @media (max-width:820px){.fgrp{display:flex;align-items:center;gap:8px;width:100%}.fgrp .flab{min-width:58px;margin:0}#search{max-width:none;flex:1;order:0}.ftoggle{display:inline-block}.fsegs{display:none;width:100%;flex-wrap:wrap;gap:8px;align-items:center}.fsegs.open{display:flex}}
   .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
   .vcard{background:var(--cream);border-radius:28px;padding:14px;cursor:pointer;display:flex;flex-direction:column;transition:transform .1s}
   .vcard:hover{transform:translateY(-3px)}
@@ -105,7 +141,7 @@
   .vcard .body{padding:14px 6px 4px;display:flex;flex-direction:column;gap:6px;flex:1}
   .vcard h3{margin:0;font-size:21px;line-height:1.08;font-weight:900;letter-spacing:-.03em}
   .vcard .names{font-size:13px;color:var(--dim)}
-  .vcard .meta{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+  .vcard .meta{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700}
   .vcard .tags{display:flex;gap:5px;flex-wrap:wrap}
   .empty{padding:40px;text-align:center;border-radius:28px;background:rgba(255,255,255,.2);color:#fff;font-weight:700}
   /* modal */
@@ -127,6 +163,7 @@
 </head>
 <body>
 <div class="loading hidden" id="loading">LOADING…</div>
+<div class="toast" id="toast"></div>
 
 <!-- LOGIN -->
 <div class="wrap" id="login">
@@ -135,6 +172,7 @@
   <div class="subtitle">Watch, comment, and vote.</div></div><div class="art" aria-hidden="true"><div class="hole"></div><div class="blob"><div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div></div></div></div>
   <div class="card">
     <h4 style="margin-bottom:6px">Log in</h4>
+    <div class="notice hidden" id="signingIn" style="margin:8px 0 4px;font-weight:700">Signing you back in…</div>
     <div id="step1">
       <label style="margin-top:0">1. Your section</label>
       <div class="seg" id="secPick"><button data-v="00">Section 00</button><button data-v="01">Section 01</button></div>
@@ -152,12 +190,12 @@
         <input type="password" inputmode="numeric" maxlength="4" class="pin" id="pin1" autocomplete="off">
         <label for="pin2">Type it again</label>
         <input type="password" inputmode="numeric" maxlength="4" class="pin" id="pin2" autocomplete="off">
-        <div class="hint">This is your first visit. Remember this PIN: you will need it every time you log in.</div>
+        <div class="hint">This is your first visit. Remember this PIN: you will need it on other devices. You will stay logged in on this device; on a shared computer, press Log out when you finish.</div>
       </div>
       <div id="pinOld" class="hidden">
         <label for="pin0">Your 4-digit PIN</label>
         <input type="password" inputmode="numeric" maxlength="4" class="pin" id="pin0" autocomplete="off">
-        <div class="hint">Forgot your PIN? Ask the instructor to reset it.</div>
+        <div class="hint">Forgot your PIN? Ask the instructor to reset it. You will stay logged in on this device; on a shared computer, press Log out when you finish.</div>
       </div>
       <div style="margin-top:18px"><button class="btn" id="loginBtn">Enter</button></div>
     </div>
@@ -171,8 +209,9 @@
     <div>
       <div class="steps"><span>1 Log in</span><span class="on">2 Upload your video</span><span>3 Enter the showcase</span></div>
       <h1 class="title">Upload<br>your video.</h1>
+      <div class="who" style="margin-top:22px"><span id="regWho"></span><button class="btn ghost hidden" id="regBack">← Back</button></div>
     </div>
-    <div class="who"><span id="regWho"></span><button class="btn ghost hidden" id="regBack">Back to showcase</button></div>
+    <div class="art" aria-hidden="true"><div class="hole"></div><div class="blob"><div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div></div></div>
   </div>
   <div class="card">
     <h4>Your video</h4><p class="muted" style="margin:8px 0 0">Register your video to enter the showcase. <b>Group video?</b> Only one member registers and adds the others; then everyone in the group can enter.</p>
@@ -183,7 +222,7 @@
         <div class="hint">Use a title that tells viewers your topic, in English or Korean. Generic titles such as &ldquo;Final presentation&rdquo; are not accepted.</div>
         <label for="fUrl">YouTube link</label>
         <input type="text" id="fUrl" placeholder="https://youtu.be/...">
-        <div class="hint">Set the video to <b>Unlisted</b> or Public (not Private), and allow embedding.</div>
+        <div class="hint">Set the video to <b>Unlisted (일부 공개)</b> or Public (공개), not Private (비공개), and allow embedding.</div>
         <div class="hint" id="deadlineHint"></div>
         <label for="fOpt">Presentation option</label>
         <select id="fOpt">
@@ -210,6 +249,22 @@
   </div>
 </div>
 
+<!-- HOME (after login) -->
+<div class="wrap hidden" id="home">
+  <div class="top">
+    <div>
+      <div class="kicker">Intro to English Linguistics · Final Video Showcase</div>
+      <h1 class="title" id="homeTitle">Welcome.</h1>
+      <div class="who" id="homeWho" style="margin-top:22px"></div>
+    </div>
+    <div class="art" aria-hidden="true"><div class="hole"></div><div class="blob"><div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div></div></div>
+  </div>
+  <div class="choices">
+    <button class="choice" id="goUpload"></button>
+    <button class="choice" id="goShowcase"><span class="n">Watch · comment · give hearts</span><h2>Enter the<br>showcase</h2><p>See every video from both sections. You can enter now, even before you upload your own video.</p><span class="go">Enter →</span></button>
+  </div>
+</div>
+
 <!-- SHOWCASE -->
 <div class="wrap hidden" id="showcase">
   <div class="top">
@@ -228,7 +283,7 @@
         <div id="taskBox"></div>
       </div>
       <div class="card" style="position:relative;overflow:hidden;min-height:210px;padding-bottom:84px">
-        <h4>Most creative<br>&amp; original</h4>
+        <h4>My hearts</h4>
         <div id="voteBox" style="position:relative;z-index:1"></div>
         <div class="peek" aria-hidden="true"><div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div></div>
       </div>
@@ -239,10 +294,13 @@
     </aside>
     <main>
       <div class="filters">
-        <span class="flab">Section</span><div class="seg" data-f="section"><button data-v="" class="on">All</button><button data-v="00">Sec 00</button><button data-v="01">Sec 01</button></div>
-        <span class="flab">Type</span><div class="seg" data-f="type"><button data-v="" class="on">All</button><button data-v="Group">Group</button><button data-v="Individual">Individual</button></div>
-        <span class="flab">Option</span><div class="seg" data-f="option"><button data-v="" class="on">All</button><button data-v="1">#1</button><button data-v="2">#2</button><button data-v="3">#3</button></div>
         <input type="text" id="search" placeholder="Search title or name">
+        <button class="ftoggle" id="ftoggle" type="button">Filters</button>
+        <div class="fsegs" id="fsegs">
+        <span class="fgrp"><span class="flab">Section</span><div class="seg" data-f="section"><button data-v="" class="on">All</button><button data-v="00">Sec 00</button><button data-v="01">Sec 01</button></div></span>
+        <span class="fgrp"><span class="flab">Type</span><div class="seg" data-f="type"><button data-v="" class="on">All</button><button data-v="Group">Group</button><button data-v="Individual">Individual</button></div></span>
+        <span class="fgrp"><span class="flab">Option</span><div class="seg" data-f="option"><button data-v="" class="on">All</button><button data-v="1">#1</button><button data-v="2">#2</button><button data-v="3">#3</button></div></span>
+        </div>
       </div>
       <div class="gallery" id="gallery"></div>
     </main>
@@ -269,14 +327,42 @@ var S = { cred: null, roster: null, chosen: null, me: null, login: null, show: n
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function show(id) { ['login', 'register', 'showcase'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); window.scrollTo(0, 0); }
+function show(id) {
+  ['login', 'home', 'register', 'showcase'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); });
+  if (S.cred && (id === 'home' || id === 'showcase')) LS.set('vs_view', id);  // reopen the same page after a reload
+  window.scrollTo(0, 0);
+}
+var REMEMBER_DAYS = 14;
+function logout() {
+  S.cred = null; LS.set('vs_cred', null); LS.set('vs_view', null);
+  if (S.chosen) choose(S.chosen);
+  show('login');
+}
+/** Signs the student back in on this device (after a reload or a trip to the YouTube app). */
+function autoLogin() {
+  var c = null;
+  try { c = JSON.parse(LS.get('vs_cred') || 'null'); } catch (e) {}
+  if (!c || !c.key || !c.pin || Date.now() - (c.t || 0) > REMEMBER_DAYS * 864e5) { LS.set('vs_cred', null); return; }
+  $('signingIn').classList.remove('hidden');
+  callQuiet('apiLogin', { key: c.key, pin: c.pin }).then(function (d) {
+    $('signingIn').classList.add('hidden');
+    S.cred = { key: c.key, pin: c.pin }; S.login = d; S.me = d.me;
+    if (LS.get('vs_view') === 'showcase') loadShowcase(); else openHome();
+  }).catch(function () {
+    $('signingIn').classList.add('hidden'); LS.set('vs_cred', null);
+    msg($('loginErr'), 'Please log in again.');
+  });
+}
 function busy(on) { $('loading').classList.toggle('hidden', !on); }
 function msg(el, text) { el.textContent = text || ''; el.style.display = text ? 'block' : 'none'; }
 // Apps Script web app URL (…/exec). Used when this page is hosted outside Apps Script (e.g., GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyIoODtsR7ceHTA6jmBiX9xgSlFjm4c9ugj3-JsI5wX-nrSmubGCSyyKX5d6GsPpRQC/exec';
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
-  busy(true);
+  // These update part of the page in place, so they do not cover the screen with LOADING.
+  var quiet = ['apiVote', 'apiRoster', 'apiVideo', 'apiComment', 'apiDeleteComment'].indexOf(fn) >= 0 || S.quietOnce;
+  S.quietOnce = false;
+  if (!quiet) busy(true);
   if (window.google && google.script && google.script.run) {
     return new Promise(function (res, rej) {
       var r = google.script.run.withSuccessHandler(function (x) { busy(false); res(x); })
@@ -298,6 +384,7 @@ function call(fn) {
     return j.data;
   }, function (e) { busy(false); throw e; });
 }
+function callQuiet() { S.quietOnce = true; return call.apply(null, arguments); }
 function errText(e) { return String((e && e.message) || e).replace(/^Error:\s*/, '').replace(/^Exception:\s*/, ''); }
 function ytId(url) {
   var m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
@@ -311,12 +398,23 @@ function secPills(secs) { return secs.map(function (s) { return '<span class="pi
 var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
            set: function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} } };
 function loadRoster() {
-  return call('apiRoster').then(function (r) {
-    S.roster = r;
-    renderNames();
+  // Show the names saved on this device right away (repeat visits), then refresh them from the server.
+  function autoPick(r) {  // returning student: go straight to the PIN box
     var last = LS.get('vs_key');
     var hit = last && r.filter(function (x) { return x.key === last; })[0];
     if (hit) { pickSection(hit.section); choose(hit); }
+  }
+  try { var cached = JSON.parse(LS.get('vs_roster') || 'null'); if (cached && cached.length) { S.roster = cached; renderNames(); autoPick(cached); } } catch (e) {}
+  return call('apiRoster').then(function (r) {
+    var had = !!S.roster;
+    S.roster = r; LS.set('vs_roster', JSON.stringify(r));
+    renderNames();
+    if (S.chosen) {  // PIN status may have changed since the saved copy
+      var fresh = r.filter(function (x) { return x.key === S.chosen.key; })[0];
+      if (fresh && fresh.hasPin !== S.chosen.hasPin && !$('step2').classList.contains('hidden')) choose(fresh);
+      return;
+    }
+    if (!had) autoPick(r);
   }).catch(function (e) { msg($('loginErr'), errText(e)); });
 }
 function pickSection(sec) {
@@ -353,7 +451,7 @@ $('nList').addEventListener('click', function (e) {
   var row = e.target.closest('.nrow'); if (!row || !row.dataset.k) return;
   choose(S.roster.filter(function (x) { return x.key === row.dataset.k; })[0]);
 });
-$('notMe').onclick = function () { S.chosen = null; LS.set('vs_key', null); $('step2').classList.add('hidden'); $('step1').classList.remove('hidden'); msg($('loginErr'), ''); };
+$('notMe').onclick = function () { S.chosen = null; LS.set('vs_key', null); LS.set('vs_cred', null); $('step2').classList.add('hidden'); $('step1').classList.remove('hidden'); msg($('loginErr'), ''); };
 function doLogin() {
   var x = S.chosen; if (!x) return;
   msg($('loginErr'), '');
@@ -369,7 +467,8 @@ function doLogin() {
   p.then(function (d) {
     S.cred = { key: x.key, pin: pin }; S.login = d; S.me = d.me; x.hasPin = true;
     LS.set('vs_key', x.key);
-    if (d.myVideo) loadShowcase(); else openRegister();
+    LS.set('vs_cred', JSON.stringify({ key: x.key, pin: pin, t: Date.now() }));
+    openHome();
   }).catch(function (e) {
     var t = errText(e);
     if (/already been set/.test(t)) { x.hasPin = true; choose(x); }
@@ -383,7 +482,7 @@ $('loginBtn').onclick = doLogin;
 function openRegister() {
   var d = S.login, v = d.myVideo, sg = !v && d.suggest;
   $('regWho').innerHTML = '<span class="pill">' + esc(d.me.name) + '</span><span class="pill ink">Sec ' + d.me.section + '</span>';
-  $('regBack').classList.toggle('hidden', !v);
+  $('regBack').classList.remove('hidden');
   $('fTitle').value = v ? v.title : '';
   $('fUrl').value = v ? v.url : '';
   $('fOpt').value = v ? v.option : (sg && sg.option ? sg.option : '');
@@ -440,7 +539,7 @@ $('saveBtn').onclick = function () {
   }).then(function (d) { S.login = d; loadShowcase(); })
     .catch(function (e) { msg($('regErr'), errText(e)); });
 };
-$('regBack').onclick = function () { loadShowcase(); };
+$('regBack').onclick = function () { openHome(); };
 
 /* ---------- showcase ---------- */
 function loadShowcase() {
@@ -448,11 +547,26 @@ function loadShowcase() {
     .catch(function (e) { alertBox(errText(e)); });
 }
 function alertBox(t) { msg($('loginErr'), t); show('login'); }
+/* ---------- home: choose upload or showcase ---------- */
+function openHome() {
+  var d = S.login, v = d.myVideo, st = d.settings;
+  $('homeTitle').innerHTML = 'Hi, ' + esc(d.me.name) + '.';
+  $('homeWho').innerHTML = '<span class="pill ink">Sec ' + d.me.section + '</span><button class="btn ghost" id="homeLogout" style="padding:4px 14px;font-size:13px">Log out</button>';
+  $('homeLogout').onclick = logout;
+  $('goUpload').className = 'choice' + (v ? '' : ' hot');
+  $('goUpload').innerHTML = v
+    ? '<span class="n">✓ Your video is registered</span><h2>Edit my<br>video</h2><p>' + esc(v.title) + '</p><span class="go">Edit →</span>'
+    : '<span class="n">Not uploaded yet</span><h2>Upload my<br>video</h2><p>Add your YouTube link' + (st.deadlineText ? ' by <b>' + esc(st.deadlineText) + '</b> (Korea time)' : '') + '. Group video? Only one member needs to upload it.</p><span class="go">Upload →</span>';
+  show('home');
+}
+$('goUpload').onclick = function () { openRegister(); };
+$('goShowcase').onclick = function () { loadShowcase(); };
 function renderShowcase() {
   var d = S.show;
   $('scWho').innerHTML = '<span class="pill">' + esc(d.me.name) + '</span><span class="pill ink">Sec ' + d.me.section + '</span>' +
-    '<button class="btn ghost" id="logout" style="padding:4px 14px;font-size:13px">Log out</button>';
-  $('logout').onclick = function () { S.cred = null; if (S.chosen) choose(S.chosen); show('login'); };
+    '<button class="btn ghost" id="scHome" style="padding:4px 14px;font-size:13px">← Home</button><button class="btn ghost" id="logout" style="padding:4px 14px;font-size:13px">Log out</button>';
+  $('scHome').onclick = function () { call('apiLogin', S.cred).then(function (x) { S.login = x; openHome(); }).catch(function (e) { alertBox(errText(e)); }); };
+  $('logout').onclick = logout;
   // tasks
   var st = d.settings, need = st.required;
   var tb = $('taskBox');
@@ -460,7 +574,7 @@ function renderShowcase() {
     tb.innerHTML = st.commentsEnded && !d.tasks.length ? '<p class="muted" style="margin:8px 0 0">Commenting has closed.</p>' :
       '<p class="muted" style="margin:8px 0 0">Commenting opens <b>' + esc(st.commentsOpenText || 'soon') + '</b>' +
       (st.commentsCloseText ? ' and closes <b>' + esc(st.commentsCloseText) + '</b>' : '') + '. You will be assigned <b>' + need +
-      ' videos</b> from your section (both group and individual videos). Feel free to watch any video now.</p>';
+      ' videos</b> from your section (both group and individual videos). Each comment needs at least <b>' + (st.minWords || 40) + ' words</b> about the video\'s content. Feel free to watch any video now.</p>';
   } else {
     var done = d.tasks.filter(function (t) { return t.done; }).length;
     tb.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px"><b class="bignum">' +
@@ -468,8 +582,9 @@ function renderShowcase() {
       (st.commentingOpen && st.commentsCloseText ? '<br>due ' + esc(st.commentsCloseText) : (!st.commentingOpen ? '<br>closed' : '')) + '</span></div>' +
       '<div class="progress"><div style="width:' + (d.tasks.length ? 100 * done / d.tasks.length : 0) + '%"></div></div>' +
       d.tasks.map(function (t) {
-        return '<div class="task' + (t.done ? ' done' : '') + '" data-id="' + t.videoId + '"><div class="check">' + (t.done ? '✓' : '') + '</div><div><div class="t">' +
-          esc(t.title) + '</div><span class="muted" style="font-size:12px;font-weight:700">' + t.type + '</span></div></div>';
+        return '<div class="task' + (t.done ? ' done' : '') + '" data-id="' + t.videoId + '"><div class="check"' + (t.rejected ? ' style="box-shadow:none;background:var(--ink)"' : '') + '>' + (t.done ? '✓' : t.rejected ? '✕' : '') + '</div><div><div class="t">' +
+          esc(t.title) + '</div><span class="muted" style="font-size:12px;font-weight:700">' + t.type + '</span>' +
+          (t.rejected ? '<div style="font-size:12px;font-weight:700;color:var(--orange)">Not counted · write a new comment</div>' : '') + '</div></div>';
       }).join('') +
       (d.tasks.length < need ? '<p class="hint">Fewer videos are available than required right now. More may be assigned as videos are added.</p>' : '');
     Array.prototype.forEach.call(tb.querySelectorAll('.task'), function (el) { el.onclick = function () { openVideo(el.dataset.id); }; });
@@ -478,14 +593,16 @@ function renderShowcase() {
   var vb = $('voteBox'), titles = {};
   d.videos.forEach(function (v) { titles[v.id] = v.title; });
   if (!st.votingOpen && !d.myVotes.length) {
-    vb.innerHTML = '<p class="muted" style="margin:8px 0 0">Voting opens <b>' + esc(st.votingOpenText || 'later') + '</b>' +
-      (st.votingCloseText ? ' and closes <b>' + esc(st.votingCloseText) + '</b>' : '') + '. You will vote for the <b>' + st.votesPerStudent +
-      ' videos</b> you find the most creative and original (not your own).</p>';
+    vb.innerHTML = '<p class="muted" style="margin:8px 0 0">Hearts open <b>' + esc(st.votingOpenText || 'later') + '</b>' +
+      (st.votingCloseText ? ' and close <b>' + esc(st.votingCloseText) + '</b>' : '') + '. You will give <b>' + st.votesPerStudent +
+      ' hearts</b> to your favorite videos (not your own).</p>';
   } else {
-    vb.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px"><b class="bignum">' +
-      d.myVotes.length + '/' + st.votesPerStudent + '</b><span class="muted" style="font-size:13px">' + (st.votingOpen ? 'votes used' : 'voting closed') + '</span></div>' +
-      d.myVotes.map(function (id) { return '<div class="task done" data-id="' + id + '"><div class="check" style="font-size:13px">★</div><div class="t">' + esc(titles[id] || '') + '</div></div>'; }).join('') +
-      (st.votingOpen ? '<p class="hint">Open any video (either section) and press <b>★ Vote</b>. You can change your votes until <b>' + esc(st.votingCloseText || 'voting closes') + '</b>. Vote counts stay hidden.</p>' : '');
+    var left = Math.max(0, st.votesPerStudent - d.myVotes.length), icons = '';
+    for (var i = 0; i < st.votesPerStudent; i++) icons += '<span style="color:' + (i < d.myVotes.length ? 'var(--heart)' : '#CFC8BB') + '">' + heartSvg(i < d.myVotes.length) + '</span>';
+    vb.innerHTML = '<p class="muted" style="margin:8px 0 0;font-size:14px">Give your ' + st.votesPerStudent + ' hearts to your favorite videos.</p>' +
+      '<div class="hrow">' + icons + '</div><b style="font-size:15px">' + (!st.votingOpen ? 'Voting closed' : left ? left + ' heart' + (left === 1 ? '' : 's') + ' left' : 'All hearts given') + '</b>' +
+      d.myVotes.map(function (id) { return '<div class="task done" data-id="' + id + '"><div class="check" style="background:var(--heart);font-size:12px">♥</div><div class="t">' + esc(titles[id] || '') + '</div></div>'; }).join('') +
+      (st.votingOpen ? '<p class="hint">Tap ♡ on any video (either section). Tap again to take your heart back, until <b>' + esc(st.votingCloseText || 'voting closes') + '</b>.</p>' : '');
     Array.prototype.forEach.call(vb.querySelectorAll('.task'), function (el) { el.onclick = function () { openVideo(el.dataset.id); }; });
   }
   // my video
@@ -493,7 +610,9 @@ function renderShowcase() {
   $('myBox').innerHTML = mine ? ('<div style="cursor:pointer" id="myCard"><div class="thumb" style="background-image:url(' + thumb(mine.ytId) + ')"></div>' +
     '<div style="font-weight:600;margin-top:8px;line-height:1.3">' + esc(mine.title) + '</div><div class="muted" style="font-size:14px">' +
     mine.comments + ' comment' + (mine.comments === 1 ? '' : 's') + '</div></div>' +
-    (d.settings.registrationOpen ? '<button class="btn ghost" id="editBtn" style="margin-top:12px;padding:6px 12px">Edit registration</button>' : '')) : '';
+    (d.settings.registrationOpen ? '<button class="btn ghost" id="editBtn" style="margin-top:12px;padding:6px 12px">Edit registration</button>' : '')) :
+    ('<p class="muted" style="margin:8px 0 0">Not uploaded yet.' + (d.settings.deadlineText ? ' Deadline: <b>' + esc(d.settings.deadlineText) + '</b>.' : '') + '</p>' +
+     (d.settings.registrationOpen ? '<button class="btn green" id="editBtn" style="margin-top:12px">Upload my video</button>' : ''));
   if (mine) $('myCard').onclick = function () { openVideo(mine.id); };
   if ($('editBtn')) $('editBtn').onclick = function () {
     call('apiLogin', S.cred).then(function (x) { S.login = x; openRegister(); }).catch(function (e) { alertBox(errText(e)); });
@@ -516,87 +635,168 @@ function renderGallery() {
     var a = assigned[v.id];
     return '<div class="vcard' + (a && !a.done ? ' assigned' : '') + '" data-id="' + v.id + '">' +
       '<div class="img" style="background-image:url(' + thumb(v.ytId) + ')"><div class="badges">' +
-      (a ? '<span class="pill ' + (a.done ? 'green' : 'blue') + '">' + (a.done ? '✓ COMMENTED' : 'ASSIGNED TO YOU') + '</span>' : '') +
+      (a ? '<span class="pill ' + (a.done ? 'green' : 'blue') + '">' + (a.done ? '✓ COMMENTED' : a.rejected ? 'NOT COUNTED · TRY AGAIN' : 'ASSIGNED TO YOU') + '</span>' : '') +
       (v.isMine ? '<span class="pill green">YOUR VIDEO</span>' : '') +
-      (d.myVotes.indexOf(v.id) >= 0 ? '<span class="pill vote">★ YOUR VOTE</span>' : '') + '</div></div>' +
+      (d.myVotes.indexOf(v.id) >= 0 ? '<span class="pill vote">♥ YOU LOVED THIS</span>' : '') + '</div></div>' +
       '<div class="body"><h3>' + esc(v.title) + '</h3><div class="names">' + esc(v.memberNames.join(', ')) + '</div>' +
       '<div class="meta"><span class="tags"><span class="pill">Sec ' + v.sections.join(' + ') + '</span><span class="pill">' + v.type +
-      '</span><span class="pill">#' + esc(v.option) + '</span></span><span>💬 ' + v.comments + '</span></div></div></div>';
+      '</span><span class="pill">#' + esc(v.option) + '</span></span><span class="mright"><span>💬 ' + v.comments + '</span>' + cardHeart(v) + '</span></div></div></div>';
   }).join('') : '<div class="empty">No videos match these filters yet.</div>';
   Array.prototype.forEach.call(document.querySelectorAll('.vcard'), function (el) { el.onclick = function () { openVideo(el.dataset.id); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.vcard .hbtn'), function (b) {
+    b.onclick = function (e) { e.stopPropagation(); if (!b.classList.contains('ro')) toggleHeart(b.dataset.id, b); else openVideo(b.dataset.id); };
+  });
 }
 Array.prototype.forEach.call(document.querySelectorAll('.filters .seg'), function (seg) {
   seg.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     Array.prototype.forEach.call(seg.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
-    S.filters[seg.dataset.f] = b.dataset.v; renderGallery();
+    S.filters[seg.dataset.f] = b.dataset.v; renderGallery(); updateFilterLabel();
   });
 });
+function updateFilterLabel() {
+  var n = ['section', 'type', 'option'].filter(function (k) { return S.filters[k]; }).length;
+  $('ftoggle').textContent = 'Filters' + (n ? ' (' + n + ')' : '') + ($('fsegs').classList.contains('open') ? ' ▴' : ' ▾');
+  $('ftoggle').classList.toggle('on', n > 0);
+}
+$('ftoggle').onclick = function () { $('fsegs').classList.toggle('open'); updateFilterLabel(); };
+updateFilterLabel();
 $('search').addEventListener('input', function () { S.filters.q = this.value; renderGallery(); });
 
 /* ---------- video modal ---------- */
 function openVideo(id) {
   S.openId = id;
+  var known = S.show && S.show.videos.filter(function (x) { return x.id === id; })[0];
+  if (known) renderHead(known);
+  $('vVote').innerHTML = ''; $('vCount').textContent = ''; $('vForm').innerHTML = '';
+  $('vComments').innerHTML = '<p class="muted">Loading comments…</p>';
+  $('modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
   call('apiVideo', S.cred, id).then(function (d) {
-    var v = d.video;
+    if (S.openId !== id) return;  // the student already opened another video
+    if (!known) renderHead(d.video);
+    renderComments(d);
+    renderVote(d);
+  }).catch(function (e) { if (S.openId === id) $('vComments').innerHTML = '<div class="err" style="display:block">' + esc(errText(e)) + '</div>'; });
+}
+function renderHead(v) {
     $('player').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.ytId + '?rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     $('vHead').innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap">' + secPills(v.sections) + '<span class="pill">' + v.type +
       '</span><span class="pill">Option #' + esc(v.option) + '</span></div>' +
       '<h2 style="margin:10px 0 2px;font-size:24px;line-height:1.25">' + esc(v.title) + '</h2>' +
       '<div class="muted">' + esc(v.memberNames.join(', ')) + '</div>' +
       '<p style="margin:10px 0 0;font-size:14px">Video not playing? <a href="https://www.youtube.com/watch?v=' + v.ytId + '" target="_blank" rel="noopener" style="color:var(--orange);font-weight:700">Open it on YouTube ↗</a></p>';
-    renderComments(d);
-    renderVote(d);
-    $('modal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-  }).catch(function (e) { window.alert(errText(e)); });
 }
 function renderComments(d) {
   $('vCount').textContent = '(' + d.comments.length + ')';
   $('vComments').innerHTML = d.comments.length ? d.comments.map(function (c) {
     return '<div class="comment"><div class="h"><span><b>' + esc(c.name) + '</b> <span class="muted">· Sec ' + c.section + '</span></span>' +
       '<span class="muted">' + esc(c.time) + (c.mine && d.permission.ok ? ' · <button class="del" data-id="' + c.id + '">Delete</button>' : '') + '</span></div>' +
+      (c.rejected ? '<div style="font-size:13px;font-weight:700;color:var(--orange);margin-bottom:4px">Not counted by the instructor: please write a new comment about the video\'s content.</div>' : '') +
       '<p>' + esc(c.text) + '</p></div>';
   }).join('') : '<p class="muted">No comments yet.</p>';
   Array.prototype.forEach.call($('vComments').querySelectorAll('.del'), function (b) {
     b.onclick = function () {
       if (!window.confirm('Delete this comment?')) return;
-      call('apiDeleteComment', S.cred, b.dataset.id).then(renderComments).catch(function (e) { window.alert(errText(e)); });
+      call('apiDeleteComment', S.cred, b.dataset.id).then(function (x) {
+        renderComments(x); toast('Comment deleted');
+        callQuiet('apiShowcase', S.cred).then(function (s2) { S.show = s2; renderShowcase(); }).catch(function () {});
+      }).catch(function (e) { toast(errText(e)); });
     };
   });
   var st = S.show.settings;
   if (!d.permission.ok) { $('vForm').innerHTML = '<div class="notice muted">' + esc(d.permission.reason) + '</div>'; return; }
   var task = S.show.tasks.filter(function (t) { return t.videoId === S.openId; })[0];
   $('vForm').innerHTML = '<div class="card" style="margin-top:18px;background:#fff;box-shadow:inset 0 0 0 3px var(--orange)">' +
-    '<div class="kicker">' + (task ? (task.done ? 'ASSIGNED · ALREADY COUNTED' : 'ASSIGNED TO YOU · THIS COMMENT COUNTS') : 'OPTIONAL COMMENT') + '</div>' +
-    (st.prompt ? '<p style="margin:6px 0 10px">' + esc(st.prompt) + '</p>' : '') +
+    '<div class="kicker">' + (task ? (task.done ? 'ASSIGNED · ALREADY COUNTED' : task.rejected ? 'ASSIGNED · PLEASE WRITE A NEW COMMENT' : 'ASSIGNED TO YOU · THIS COMMENT COUNTS') : 'OPTIONAL COMMENT') + '</div>' +
+    (st.prompt ? '<p style="margin:6px 0 6px">' + esc(st.prompt) + '</p>' : '') +
+    '<p class="hint" style="margin:0 0 10px">Write at least ' + (st.minWords ? st.minWords + ' words (about 3 lines)' : '3 lines') + ' about <b>this video\'s content</b>. Generic comments such as &ldquo;Great job!&rdquo;, or comments you could write without watching, do not count.</p>' +
     '<textarea id="cText" placeholder="Write your comment in English…"></textarea>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">' +
-    '<span class="hint" id="cWords">0 words' + (st.minWords ? ' (minimum ' + st.minWords + ')' : '') + '</span>' +
+    '<span class="hint" id="cWords" style="font-weight:700">0' + (st.minWords ? ' / ' + st.minWords : '') + ' words</span>' +
     '<button class="btn" id="cPost">Post comment</button></div><div class="err" id="cErr"></div></div>';
-  $('cText').addEventListener('input', function () {
-    $('cWords').textContent = words(this.value) + ' words' + (st.minWords ? ' (minimum ' + st.minWords + ')' : '');
-  });
+  var vid = S.openId, dkey = 'vs_draft_' + S.cred.key + '_' + vid;
+  function countWords() {  // live count; the Post button waits until the minimum is reached
+    var n = words($('cText').value), ok = !st.minWords || n >= st.minWords;
+    $('cWords').textContent = n + (st.minWords ? ' / ' + st.minWords : '') + ' words' + (st.minWords && ok ? ' ✓' : '');
+    $('cWords').style.color = ok ? '#1F8A4C' : 'var(--dim)';
+    $('cPost').disabled = !ok || !$('cText').value.trim();
+  }
+  countWords();
+  var draft = LS.get(dkey);
+  if (draft) { $('cText').value = draft; countWords(); $('cWords').textContent += ' · draft restored'; }
+  $('cText').addEventListener('input', function () { countWords(); LS.set(dkey, this.value || null); });  // keep the draft on this device
   $('cPost').onclick = function () {
-    msg($('cErr'), '');
-    call('apiComment', S.cred, S.openId, $('cText').value).then(function (x) {
-      return call('apiShowcase', S.cred).then(function (s) { S.show = s; renderShowcase(); renderComments(x); });
-    }).catch(function (e) { msg($('cErr'), errText(e)); });
+    var btn = $('cPost');
+    msg($('cErr'), ''); btn.disabled = true; btn.textContent = 'Posting…';
+    call('apiComment', S.cred, vid, $('cText').value).then(function (x) {
+      LS.set(dkey, null);
+      var t = S.show.tasks.filter(function (k) { return k.videoId === vid; })[0];
+      if (t && x.counted) { t.done = true; t.rejected = false; }
+      S.show.videos.forEach(function (v) { if (v.id === vid) v.comments = x.comments.length; });
+      renderShowcase();
+      if (S.openId === vid) renderComments(x);
+      toast(x.counted ? '✓ Comment posted · counts for your assignment' : '✓ Comment posted');
+    }).catch(function (e) { btn.textContent = 'Post comment'; countWords(); msg($('cErr'), errText(e)); });
   };
+}
+/* ---------- hearts ---------- */
+function heartSvg(filled) {
+  return '<svg viewBox="0 0 24 24"' + (filled ? ' fill="currentColor"' : ' fill="none" stroke="currentColor" stroke-width="2.4"') +
+    '><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+}
+function cardHeart(v) {
+  var d = S.show, loved = d.myVotes.indexOf(v.id) >= 0;
+  var ro = !d.settings.votingOpen || v.isMine;  // read-only: just shows the count
+  return '<button class="hbtn' + (loved ? ' on' : '') + (ro ? ' ro' : '') + '" data-id="' + v.id + '" aria-label="Hearts">' + heartSvg(loved) + (v.hearts || 0) + '</button>';
+}
+function toast(t) {
+  var el = $('toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+}
+function burst(el) {
+  var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (var i = 0; i < 9; i++) {
+    var h = document.createElement('span'), a = Math.PI * (1.05 + i / 8 * 0.9), dist = 45 + Math.random() * 45;
+    h.className = 'flyheart'; h.innerHTML = heartSvg(true);
+    h.style.left = (cx - 10) + 'px'; h.style.top = (cy - 10) + 'px';
+    h.style.setProperty('--dx', Math.cos(a) * dist + 'px'); h.style.setProperty('--dy', Math.sin(a) * dist - 10 + 'px');
+    h.style.setProperty('--s', (0.7 + Math.random() * 0.7).toFixed(2)); h.style.setProperty('--r', (Math.random() * 60 - 30).toFixed(0) + 'deg');
+    document.body.appendChild(h); setTimeout(function (x) { return function () { x.remove(); }; }(h), 950);
+  }
+}
+/** Gives or takes back a heart, then updates the page without reloading everything. */
+function toggleHeart(id, el) {
+  if (toggleHeart.busy) return;
+  var d0 = S.show, max = d0.settings.votesPerStudent;
+  if (d0.myVotes.indexOf(id) < 0 && d0.myVotes.length >= max) { toast('All ' + max + ' hearts given. Take one back first.'); return; }
+  toggleHeart.busy = true;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  call('apiVote', S.cred, id).then(function (x) {
+    toggleHeart.busy = false;
+    var vt = x.vote, d = S.show, i = d.myVotes.indexOf(id);
+    if (vt.voted && i < 0) d.myVotes.push(id);
+    if (!vt.voted && i >= 0) d.myVotes.splice(i, 1);
+    d.videos.forEach(function (v) { if (v.id === id) v.hearts = vt.count; });
+    var left = Math.max(0, vt.max - vt.used);
+    if (vt.voted) { burst(el); toast('♥ Heart sent! ' + (left ? left + ' heart' + (left === 1 ? '' : 's') + ' left' : 'All hearts given')); }
+    else toast('Heart taken back. ' + left + ' heart' + (left === 1 ? '' : 's') + ' left');
+    renderShowcase();
+    if (S.openId === id) renderVote(x);
+  }).catch(function (e) { toggleHeart.busy = false; toast(errText(e)); });
 }
 function renderVote(d) {
   var vt = d.vote, box = $('vVote');
-  if (!vt.open && !vt.voted) { box.innerHTML = ''; return; }
+  if (!vt.open && !vt.count) { box.innerHTML = ''; return; }
+  var can = vt.open && vt.canToggle && !vt.isMine;
+  var label = vt.isMine ? 'Your video · ' + vt.count : vt.voted ? 'Loved · ' + vt.count : (vt.open ? 'Give a heart · ' : '') + vt.count + (vt.open ? '' : ' heart' + (vt.count === 1 ? '' : 's'));
+  var note = vt.isMine ? 'Hearts your video has received' : !vt.open ? 'Voting closed' :
+    (!vt.voted && vt.used >= vt.max) ? 'All ' + vt.max + ' hearts given. Take one back to give it here.' : vt.reason ? esc(vt.reason) :
+    vt.voted ? 'Tap again to take your heart back' : (vt.max - vt.used) + ' of ' + vt.max + ' hearts left · for your favorite videos';
   box.innerHTML = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
-    '<button class="votebtn' + (vt.voted ? ' on' : '') + '" id="voteBtn"' + (vt.canToggle ? '' : ' disabled') + '>' +
-    (vt.voted ? '★ Voted: creative &amp; original' : '☆ Vote: creative &amp; original') + '</button>' +
-    '<span class="muted" style="font-size:14px">' + (vt.reason ? esc(vt.reason) : (vt.used + ' of ' + vt.max + ' votes used' + (vt.voted ? ' · click again to remove' : ''))) + '</span></div>';
-  if ($('voteBtn') && vt.canToggle) $('voteBtn').onclick = function () {
-    call('apiVote', S.cred, S.openId).then(function (x) {
-      renderVote(x);
-      return call('apiShowcase', S.cred).then(function (s2) { S.show = s2; renderShowcase(); });
-    }).catch(function (e) { window.alert(errText(e)); });
-  };
+    '<button class="bigheart' + (vt.voted ? ' on' : '') + '" id="voteBtn"' + (can ? '' : ' disabled') + '>' + heartSvg(vt.voted || vt.isMine) + label + '</button>' +
+    '<span class="muted" style="font-size:14px">' + note + '</span></div>';
+  if (can) $('voteBtn').onclick = function () { toggleHeart(S.openId, $('voteBtn')); };
 }
 function closeModal() { $('modal').classList.add('hidden'); $('player').innerHTML = ''; document.body.style.overflow = ''; S.openId = null; }
 $('closeBtn').onclick = closeModal;
@@ -612,6 +812,7 @@ document.addEventListener('pointermove', function (e) {
   });
 });
 loadRoster();
+autoLogin();
 </script>
 </body>
 </html>
