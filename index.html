@@ -550,6 +550,7 @@ function alertBox(t) { msg($('loginErr'), t); show('login'); }
 /* ---------- home: choose upload or showcase ---------- */
 function openHome() {
   var d = S.login, v = d.myVideo, st = d.settings;
+  if (d.me.prof) { loadShowcase(); return; }  // the instructor account goes straight to the showcase
   $('homeTitle').innerHTML = 'Hi, ' + esc(d.me.name) + '.';
   $('homeWho').innerHTML = '<span class="pill ink">Sec ' + d.me.section + '</span><button class="btn ghost" id="homeLogout" style="padding:4px 14px;font-size:13px">Log out</button>';
   $('homeLogout').onclick = logout;
@@ -563,14 +564,21 @@ $('goUpload').onclick = function () { openRegister(); };
 $('goShowcase').onclick = function () { loadShowcase(); };
 function renderShowcase() {
   var d = S.show;
-  $('scWho').innerHTML = '<span class="pill">' + esc(d.me.name) + '</span><span class="pill ink">Sec ' + d.me.section + '</span>' +
-    '<button class="btn ghost" id="scHome" style="padding:4px 14px;font-size:13px">← Home</button><button class="btn ghost" id="logout" style="padding:4px 14px;font-size:13px">Log out</button>';
+  $('scWho').innerHTML = '<span class="pill">' + esc(d.me.name) + '</span><span class="pill ink">' + (d.me.prof ? 'Instructor' : 'Sec ' + d.me.section) + '</span>' +
+    '<button class="btn ghost" id="scHome" style="padding:4px 14px;font-size:13px' + (d.me.prof ? ';display:none' : '') + '">← Home</button><button class="btn ghost" id="logout" style="padding:4px 14px;font-size:13px">Log out</button>';
   $('scHome').onclick = function () { call('apiLogin', S.cred).then(function (x) { S.login = x; openHome(); }).catch(function (e) { alertBox(errText(e)); }); };
   $('logout').onclick = logout;
   // tasks
   var st = d.settings, need = st.required;
   var tb = $('taskBox');
-  if (!st.commentingOpen && !(st.commentsEnded && d.tasks.length)) {
+  // Instructor view: no assignments, hearts or own video; the side shows a short note instead.
+  $('voteBox').parentNode.style.display = $('myBox').parentNode.style.display = d.me.prof ? 'none' : '';
+  tb.previousElementSibling.textContent = d.me.prof ? 'Instructor view' : 'My comments';
+  if (d.me.prof) {
+    tb.innerHTML = '<p class="muted" style="margin:8px 0 0">You can watch every video, see comment and heart counts, and comment on any video at any time. Students see your comments with an <b>Instructor</b> label.</p>';
+    renderGallery();
+    return;
+  } else if (!st.commentingOpen && !(st.commentsEnded && d.tasks.length)) {
     tb.innerHTML = st.commentsEnded && !d.tasks.length ? '<p class="muted" style="margin:8px 0 0">Commenting has closed.</p>' :
       '<p class="muted" style="margin:8px 0 0">Commenting opens <b>' + esc(st.commentsOpenText || 'soon') + '</b>' +
       (st.commentsCloseText ? ' and closes <b>' + esc(st.commentsCloseText) + '</b>' : '') + '. You will be assigned <b>' + need +
@@ -690,7 +698,7 @@ function renderHead(v) {
 function renderComments(d) {
   $('vCount').textContent = '(' + d.comments.length + ')';
   $('vComments').innerHTML = d.comments.length ? d.comments.map(function (c) {
-    return '<div class="comment"><div class="h"><span><b>' + esc(c.name) + '</b> <span class="muted">· Sec ' + c.section + '</span></span>' +
+    return '<div class="comment"><div class="h"><span><b>' + esc(c.name) + '</b> <span class="muted">· ' + (c.section === 'Prof' ? 'Instructor' : 'Sec ' + c.section) + '</span></span>' +
       '<span class="muted">' + esc(c.time) + (c.mine && d.permission.ok ? ' · <button class="del" data-id="' + c.id + '">Delete</button>' : '') + '</span></div>' +
       (c.rejected ? '<div style="font-size:13px;font-weight:700;color:var(--orange);margin-bottom:4px">Not counted by the instructor: please write a new comment about the video\'s content.</div>' : '') +
       '<p>' + esc(c.text) + '</p></div>';
@@ -704,14 +712,16 @@ function renderComments(d) {
       }).catch(function (e) { toast(errText(e)); });
     };
   });
-  var st = S.show.settings;
+  var st = S.show.settings, prof = S.show.me.prof;
+  if (prof) st = Object.assign({}, st, { minWords: 0, prompt: '' });  // no minimum for the instructor
   if (!d.permission.ok) { $('vForm').innerHTML = '<div class="notice muted">' + esc(d.permission.reason) + '</div>'; return; }
   var task = S.show.tasks.filter(function (t) { return t.videoId === S.openId; })[0];
   $('vForm').innerHTML = '<div class="card" style="margin-top:18px;background:#fff;box-shadow:inset 0 0 0 3px var(--orange)">' +
-    '<div class="kicker">' + (task ? (task.done ? 'ASSIGNED · ALREADY COUNTED' : task.rejected ? 'ASSIGNED · PLEASE WRITE A NEW COMMENT' : 'ASSIGNED TO YOU · THIS COMMENT COUNTS') : 'OPTIONAL COMMENT') + '</div>' +
+    '<div class="kicker">' + (prof ? 'INSTRUCTOR COMMENT' : task ? (task.done ? 'ASSIGNED · ALREADY COUNTED' : task.rejected ? 'ASSIGNED · PLEASE WRITE A NEW COMMENT' : 'ASSIGNED TO YOU · THIS COMMENT COUNTS') : 'OPTIONAL COMMENT') + '</div>' +
     (st.prompt ? '<p style="margin:6px 0 6px">' + esc(st.prompt) + '</p>' : '') +
-    '<p class="hint" style="margin:0 0 10px">Write at least ' + (st.minWords ? st.minWords + ' words (about 3 lines)' : '3 lines') + ' about <b>this video\'s content</b>. Generic comments such as &ldquo;Great job!&rdquo;, or comments you could write without watching, do not count.</p>' +
-    '<textarea id="cText" placeholder="Write your comment in English…"></textarea>' +
+    (prof ? '<p class="hint" style="margin:0 0 10px">Students see this comment with an <b>Instructor</b> label.</p>' :
+    '<p class="hint" style="margin:0 0 10px">Write at least ' + (st.minWords ? st.minWords + ' words (about 3 lines)' : '3 lines') + ' about <b>this video\'s content</b>. Generic comments such as &ldquo;Great job!&rdquo;, or comments you could write without watching, do not count.</p>') +
+    '<textarea id="cText" placeholder="' + (prof ? 'Write a comment…' : 'Write your comment in English…') + '"></textarea>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">' +
     '<span class="hint" id="cWords" style="font-weight:700">0' + (st.minWords ? ' / ' + st.minWords : '') + ' words</span>' +
     '<button class="btn" id="cPost">Post comment</button></div><div class="err" id="cErr"></div></div>';
@@ -747,7 +757,7 @@ function heartSvg(filled) {
 }
 function cardHeart(v) {
   var d = S.show, loved = d.myVotes.indexOf(v.id) >= 0;
-  var ro = !d.settings.votingOpen || v.isMine;  // read-only: just shows the count
+  var ro = !d.settings.votingOpen || v.isMine || d.me.prof;  // read-only: just shows the count
   return '<button class="hbtn' + (loved ? ' on' : '') + (ro ? ' ro' : '') + '" data-id="' + v.id + '" aria-label="Hearts">' + heartSvg(loved) + (v.hearts || 0) + '</button>';
 }
 function toast(t) {
@@ -789,6 +799,10 @@ function renderVote(d) {
   var vt = d.vote, box = $('vVote');
   if (!vt.open && !vt.count) { box.innerHTML = ''; return; }
   var can = vt.open && vt.canToggle && !vt.isMine;
+  if (vt.prof) {  // instructor: count only
+    box.innerHTML = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="bigheart" disabled>' + heartSvg(true) + vt.count + ' heart' + (vt.count === 1 ? '' : 's') + '</button><span class="muted" style="font-size:14px">Hearts this video has received</span></div>';
+    return;
+  }
   var label = vt.isMine ? 'Your video · ' + vt.count : vt.voted ? 'Loved · ' + vt.count : (vt.open ? 'Give a heart · ' : '') + vt.count + (vt.open ? '' : ' heart' + (vt.count === 1 ? '' : 's'));
   var note = vt.isMine ? 'Hearts your video has received' : !vt.open ? 'Voting closed' :
     (!vt.voted && vt.used >= vt.max) ? 'All ' + vt.max + ' hearts given. Take one back to give it here.' : vt.reason ? esc(vt.reason) :
